@@ -1,61 +1,134 @@
-# Demo Devices Template
+# TMDB
 
-This is the user documentation of the integration. Gladys re-hosts this file
-and shows a permanent **Documentation** link to it in the Configuration screen
-(in the user's language, with English as the fallback) — it is when
-configuring that the user needs it most. Keep the short onboarding hints in
-the `section` blocks of the manifest `config_schema`; put the long
-step-by-step (screenshots, troubleshooting…) here.
+The releases of the movies and TV shows you follow, from
+[The Movie Database (TMDB)](https://www.themoviedb.org), in the Gladys
+calendar, on the dashboard and in scenes: the theatrical and digital releases
+of the movies in your country, the coming episodes of the shows, and, if you
+wish, the popular movies coming to theaters.
+
+This product uses the TMDB API but is not endorsed or certified by TMDB. This
+integration is not affiliated with TMDB.
+
+Developed without a TMDB account: it is tested against TMDB's documented
+answers, not against the live service. Feedback welcome.
 
 ## What you get
 
-Six demo devices show up after installation: a weather station (real data
-from Open-Meteo), a switch, a dimmable light, a smart plug with power
-metering, a motion sensor and a camera.
+- **A calendar per user**, "Movie and TV releases", private until you share
+  it. It holds two weeks back and a year ahead of:
+  - the **theatrical release** and the **digital release** (VOD, streaming,
+    with the platform when TMDB names it) of each movie you follow, in the
+    country chosen by the administrator. A movie without a date in that
+    country shows its worldwide release date instead;
+  - every dated **episode** of the shows you follow (`S02E03 · title`, with
+    the channel or platform);
+  - optionally, the **10 most popular movies** coming to theaters in that
+    country.
+- Each event is a full day (TMDB gives days, not times), with the summary
+  and a link to the TMDB page.
+- **Scene triggers**: a release today, a new episode announced.
+- **A scene action** to read the next release and the number of releases of
+  the week.
+- **A dashboard widget** with the count of the week and the coming releases.
 
 ## Configuration
 
-1. Open the **Configuration** tab of the integration.
-2. Set the **latitude** and **longitude** the demo weather station should
-   observe (they default to Paris), and pick your temperature unit.
-   The **refresh interval** sets how often the weather station and the
-   plug's power are read: every 5 minutes by default, every minute at most.
-3. Save: the devices appear in the **Discovery** tab, ready to be added.
+### Administrator
 
-The **Prefer the local connection** toggle drives the demo plug: it reports
-the channel it actually uses as a badge (local or cloud), with an orange dot
-when it runs degraded (local refused, cloud fallback).
+1. Create a free account on [themoviedb.org](https://www.themoviedb.org),
+   then request an API key in **Settings → API** (personal use).
+2. In Gladys, open the integration and paste either the **API Key** or the
+   **API Read Access Token** (the long one): both work.
+3. Set the **country** of the release dates (two letters: FR, BE, CH, CA,
+   US…; FR by default) and the **language** of titles, summaries and scene
+   texts (French by default).
+
+The status of the integration turns red when the key is missing or refused
+by TMDB, with the reason.
+
+### Each user
+
+Under **My calendars**, enable the integration and fill in:
+
+- **Movies followed**: titles, TMDB ids (`#603`) or TMDB addresses
+  (`https://www.themoviedb.org/movie/603-the-matrix`), separated by commas;
+- **TV shows followed**: the same, for shows (`#1396`,
+  `https://www.themoviedb.org/tv/1396`);
+- **Add the popular upcoming movies**, if you want them.
+
+A title takes the first TMDB match. The description of your calendar says
+which one was taken, lists the other movies or shows with the very same
+title, and what was not found: type the id to choose. 25 movies and 25 shows
+at most. **Share** the calendar to use it in scenes and on the dashboard:
+like the calendar scenes of Gladys, they only see shared calendars.
 
 ## Actions
 
-- **Test the weather provider** — performs a live request to Open-Meteo and
-  shows the current temperature and humidity under the button.
-- **Identify a device** — pick one of your devices in the list and it will
-  signal itself (the demo light "blinks" in the logs).
+- **Check**: reads TMDB again now for every user and counts the upcoming
+  releases. Shown in red when TMDB cannot be read or refuses the key.
+- **Search a title**: the best TMDB matches of a title, movies and shows,
+  with their ids to paste into a list.
 
 ## Scenes
 
-The integration adds its own cards to the scene editor (Gladys 5.1 or
-later), under the **Integrations** category:
+**Triggers**
 
-- **Motion detected** (trigger) — starts the scene when a demo motion sensor
-  sees something move. Optionally pick the sensor and what moved (person,
-  animal); left empty, any detection matches. The following actions can
-  read what moved with `{{triggerEvent.data.target}}`.
-- **Identify a device** (action) — makes the chosen device signal itself.
-  It returns whether the device could signal itself, so the following
-  actions can depend on it.
+- **Release today**: at 09:00, for each movie that comes out today (in
+  theaters or in digital) and each episode that airs today. Filters: title,
+  kind (movies or shows), origin (followed titles or popular movies).
+  Variables: title, kind, release (`In theaters`, `Digital (Netflix)`,
+  `S02E03`), episode title, channel, date, followed by.
+- **New episode announced**: a followed show without a next episode gets one
+  (a new season dated, a return from a break). Filter: title. Variables:
+  title, episode, channel, date, days left, followed by.
+
+The core trigger "a calendar event is coming" also works on these calendars.
+
+**Action**
+
+- **Read the next release**: of a title (or its beginning), of a kind, or the
+  soonest of all. Outputs: found (1 or 0), title, kind, release, episode,
+  date, days left (-1 without a date), status, and the number of releases in
+  the next 7 days. Combine it with "Continue only if" to send a message on
+  Friday when there is something new.
 
 ## Dashboard
 
-Add the **Demo status** widget to a dashboard: it shows the live
-temperature of the weather station and the power of the office plug, the
-connection the plug currently uses (orange when degraded) and the observed
-location. Its **Identify the light** button makes the demo light signal
-itself.
+The **Upcoming releases** widget shows the count of the next 7 days, the
+coming releases (7, 14 or 31 days) and where each followed title stands
+(next release, no date yet, released, ended). Settings: movies, shows or
+both, the period, and switches to hide the count, the statuses or the
+popular movies. Tap a release to read its summary and open its TMDB page.
+
+## Limits
+
+- TMDB has no daily quota but a rate limit (about 50 calls per second): the
+  integration spaces its calls and reads each title again every 6 hours, one
+  call per movie and two per show. TMDB's terms of use apply to your key.
+- TMDB gives release days, not times: everything is a full-day event, and the
+  "release today" trigger fires at 09:00.
+- Release dates are filled in by the TMDB community: a date may be missing or
+  move. A movie without a date in your country shows its worldwide date.
+- Only the next season of a show is read: a show dated a year ahead shows its
+  first episode, the rest comes as TMDB dates it.
+- 500 releases per calendar at most.
 
 ## Troubleshooting
 
-The integration logs everything it does: check the integration logs from the
-Gladys UI (or `docker logs` on the host) with `LOG_LEVEL=debug` for the full
-detail.
+- **Red status "No TMDB key"**: paste the key in the configuration.
+- **Red status "TMDB refuses the key"**: check it in the TMDB settings; the
+  previous events stay until the key works again.
+- **A title is not the right one**: run **Search a title**, then put its id
+  (`#…`) in your list.
+- **Nothing in scenes or on the dashboard**: share your calendar under **My
+  calendars**.
+- **Logs**: `LOG_LEVEL=debug` shows each reading; the key never appears.
+
+## Credits
+
+Data:
+[The Movie Database (TMDB)](https://www.themoviedb.org).
+
+<img src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" width="120">
+
+This product uses the TMDB API but is not endorsed or certified by TMDB.

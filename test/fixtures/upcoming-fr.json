@@ -1,0 +1,59 @@
+{
+  "dates": {
+    "maximum": "2026-12-30",
+    "minimum": "2026-12-02"
+  },
+  "page": 1,
+  "results": [
+    {
+      "adult": false,
+      "backdrop_path": "/7bWxAsNPv9CXHOhZbJVlj2KxgfP.jpg",
+      "genre_ids": [27, 53],
+      "id": 900003,
+      "original_language": "en",
+      "original_title": "The Lighthouses",
+      "overview": "Two sisters find an ancient vinyl that gives birth to bloodthirsty demons that run amok in a Los Angeles apartment building and thrusts them into a primal battle for survival as they face the most nightmarish version of family imaginable.",
+      "popularity": 812.5,
+      "poster_path": "/mIBCtPvKZQlxubxKMeViO2UrP3q.jpg",
+      "release_date": "2026-12-09",
+      "title": "Les Phares",
+      "video": false,
+      "vote_average": 7,
+      "vote_count": 207
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/7bWxAsNPv9CXHOhZbJVlj2KxgfP.jpg",
+      "genre_ids": [27, 53],
+      "id": 900001,
+      "original_language": "en",
+      "original_title": "The Long Winter",
+      "overview": "Two sisters find an ancient vinyl that gives birth to bloodthirsty demons that run amok in a Los Angeles apartment building and thrusts them into a primal battle for survival as they face the most nightmarish version of family imaginable.",
+      "popularity": 640.1,
+      "poster_path": "/mIBCtPvKZQlxubxKMeViO2UrP3q.jpg",
+      "release_date": "2026-12-16",
+      "title": "Le Long Hiver",
+      "video": false,
+      "vote_average": 7,
+      "vote_count": 207
+    },
+    {
+      "adult": false,
+      "backdrop_path": "/7bWxAsNPv9CXHOhZbJVlj2KxgfP.jpg",
+      "genre_ids": [27, 53],
+      "id": 900004,
+      "original_language": "en",
+      "original_title": "Beyond the Reef",
+      "overview": "Two sisters find an ancient vinyl that gives birth to bloodthirsty demons that run amok in a Los Angeles apartment building and thrusts them into a primal battle for survival as they face the most nightmarish version of family imaginable.",
+      "popularity": 12.3,
+      "poster_path": "/mIBCtPvKZQlxubxKMeViO2UrP3q.jpg",
+      "release_date": "2026-12-04",
+      "title": "Au-delà du récif",
+      "video": false,
+      "vote_average": 7,
+      "vote_count": 207
+    }
+  ],
+  "total_pages": 1,
+  "total_results": 3
+}

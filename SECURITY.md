@@ -30,6 +30,15 @@ Gladys before reporting a problem.
 
 In scope: the code of this repository and the Docker image it publishes.
 
+The integration stores nothing in `/data`. Its only secret is the TMDB API key
+or read access token, stored by Gladys in the integration configuration: the
+container keeps it in memory, sends it only to `https://api.themoviedb.org`
+(in the `api_key` parameter, or in an `Authorization: Bearer` header for a
+token), and never writes it to the logs nor to an error message. Each user's
+lists of movies and shows are stored by Gladys with their calendar account.
+The container only calls TMDB (search, movies, TV shows, seasons, upcoming
+movies) and the Gladys host API; it receives nothing from the network.
+
 Out of scope: Gladys Assistant itself (see its
 [security policy](https://github.com/GladysAssistant/Gladys/security/policy)),
-and the third-party services and devices the integration talks to.
+and TMDB.

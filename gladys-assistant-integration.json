@@ -1,101 +1,286 @@
 {
   "manifest_version": 1,
-  "type": "device",
-  "name": "Demo Devices Template",
+  "type": "calendar",
+  "name": "TMDB",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "Releases of the movies and TV shows you follow, in the calendar, dashboard and scenes.",
+    "fr": "Sorties de vos films et séries suivis dans le calendrier, les tableaux et les scènes.",
+    "de": "Starts deiner Filme und Serien im Kalender, im Dashboard und in Szenen.",
+    "es": "Estrenos de sus películas y series en el calendario, los paneles y las escenas."
   },
   "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
-  "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
-  "transports": ["local", "cloud"],
+  "docker_image": "ghcr.io/guim31/gladys-tmdb:1.0.0",
+  "gladys_version": ">=5.2.0",
+  "cover_image": "https://raw.githubusercontent.com/guim31/gladys-tmdb/main/cover.png",
+  "categories": ["multimedia"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "How it works",
+        "fr": "Fonctionnement",
+        "de": "So funktioniert es",
+        "es": "Funcionamiento"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Enter a TMDB API key (free, from your TMDB account settings). Then each user enables the integration below, under \"My calendars\", and lists the movies and TV shows they follow. Their releases fill a calendar: share it with the household to see it on the dashboard and use it in scenes. This product uses the TMDB API but is not endorsed or certified by TMDB.",
+        "fr": "Saisissez une clé d'API TMDB (gratuite, dans les paramètres de votre compte TMDB). Puis chaque utilisateur active l'intégration plus bas, dans « Mes calendriers », et liste les films et séries qu'il suit. Leurs sorties remplissent un calendrier : partagez-le avec le foyer pour le voir sur le tableau de bord et l'utiliser dans les scènes. Ce produit utilise l'API de TMDB sans être approuvé ni certifié par TMDB.",
+        "de": "Trage einen TMDB-API-Schlüssel ein (kostenlos, in den Einstellungen deines TMDB-Kontos). Dann aktiviert jede Person die Integration unten unter „Meine Kalender“ und listet die Filme und Serien auf, die sie verfolgt. Die Starts füllen einen Kalender: Teile ihn mit dem Haushalt, um ihn im Dashboard zu sehen und in Szenen zu nutzen. Dieses Produkt nutzt die TMDB-API, ist aber nicht von TMDB unterstützt oder zertifiziert.",
+        "es": "Introduzca una clave de API de TMDB (gratuita, en los ajustes de su cuenta de TMDB). Luego cada usuario activa la integración más abajo, en «Mis calendarios», y enumera las películas y series que sigue. Sus estrenos llenan un calendario: compártalo con el hogar para verlo en el panel y usarlo en las escenas. Este producto utiliza la API de TMDB, pero TMDB no lo respalda ni lo certifica."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://www.themoviedb.org/settings/api",
+          "label": {
+            "en": "TMDB API key",
+            "fr": "Clé API TMDB",
+            "de": "TMDB-API-Schlüssel",
+            "es": "Clave API de TMDB"
+          }
+        },
+        {
+          "url": "https://github.com/guim31/gladys-tmdb#readme",
+          "label": {
+            "en": "Documentation",
+            "fr": "Documentation",
+            "de": "Dokumentation",
+            "es": "Documentación"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "api_key",
+      "type": "secret",
+      "label": {
+        "en": "TMDB API key or read access token",
+        "fr": "Clé d'API ou jeton de lecture TMDB",
+        "de": "TMDB-API-Schlüssel oder Lesezugriffstoken",
+        "es": "Clave de API o token de lectura de TMDB"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "The \"API Key\" or the \"API Read Access Token\" of your TMDB account settings.",
+        "fr": "La « clé d'API » ou le « jeton d'accès en lecture » des paramètres de votre compte TMDB.",
+        "de": "Der „API-Schlüssel“ oder das „API-Lesezugriffstoken“ aus den Einstellungen deines TMDB-Kontos.",
+        "es": "La «clave de API» o el «token de acceso de lectura» de los ajustes de su cuenta de TMDB."
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "country",
+      "type": "string",
+      "label": {
+        "en": "Country of the release dates",
+        "fr": "Pays des dates de sortie",
+        "de": "Land der Starttermine",
+        "es": "País de las fechas de estreno"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "description": {
+        "en": "Two-letter code (FR, BE, CH, CA, US, DE, ES…): cinema and digital releases of this country.",
+        "fr": "Code à deux lettres (FR, BE, CH, CA, US, DE, ES…) : sorties cinéma et numériques de ce pays.",
+        "de": "Zweibuchstabiger Code (FR, BE, CH, CA, US, DE, ES…): Kino- und Digitalstarts dieses Landes.",
+        "es": "Código de dos letras (FR, BE, CH, CA, US, DE, ES…): estrenos en cines y digitales de este país."
+      },
+      "placeholder": {
+        "en": "e.g. FR",
+        "fr": "ex. FR",
+        "de": "z. B. DE",
+        "es": "p. ej. ES"
+      },
+      "required": false,
+      "default": "FR"
     },
     {
-      "key": "unit",
+      "key": "language",
       "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
-    },
-    {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Language of the titles and scene texts",
+        "fr": "Langue des titres et des textes des scènes",
+        "de": "Sprache der Titel und Szenentexte",
+        "es": "Idioma de los títulos y de las escenas"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "Titles and summaries from TMDB, texts passed to the scenes. Calendar names follow each user.",
+        "fr": "Titres et résumés de TMDB, textes transmis aux scènes. Le nom des calendriers suit chaque utilisateur.",
+        "de": "Titel und Zusammenfassungen von TMDB, Texte für Szenen. Kalendernamen folgen jeder Person.",
+        "es": "Títulos y resúmenes de TMDB, textos de las escenas. El nombre de los calendarios sigue a cada usuario."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": "fr",
+      "options": [
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "Anglais",
+            "de": "Englisch",
+            "es": "Inglés"
+          }
+        },
+        {
+          "value": "fr",
+          "label": {
+            "en": "French",
+            "fr": "Français",
+            "de": "Französisch",
+            "es": "Francés"
+          }
+        },
+        {
+          "value": "de",
+          "label": {
+            "en": "German",
+            "fr": "Allemand",
+            "de": "Deutsch",
+            "es": "Alemán"
+          }
+        },
+        {
+          "value": "es",
+          "label": {
+            "en": "Spanish",
+            "fr": "Espagnol",
+            "de": "Spanisch",
+            "es": "Español"
+          }
+        }
+      ]
+    }
+  ],
+  "account_schema": [
+    {
+      "key": "intro",
+      "type": "section",
+      "label": {
+        "en": "Your movies and TV shows",
+        "fr": "Vos films et séries",
+        "de": "Deine Filme und Serien",
+        "es": "Sus películas y series"
+      },
+      "description": {
+        "en": "List what you follow: titles, TMDB ids (#603) or TMDB addresses, separated by commas. A title takes the first TMDB match: the description of your calendar says which one, and lists others with the same title. Share the calendar to use it in scenes and on the dashboard.",
+        "fr": "Listez ce que vous suivez : titres, identifiants TMDB (#603) ou adresses TMDB, séparés par des virgules. Un titre prend le premier résultat de TMDB : la description de votre calendrier dit lequel, et liste les autres du même titre. Partagez le calendrier pour l'utiliser dans les scènes et sur le tableau de bord.",
+        "de": "Liste auf, was du verfolgst: Titel, TMDB-IDs (#603) oder TMDB-Adressen, durch Kommas getrennt. Ein Titel nimmt den ersten Treffer von TMDB: Die Beschreibung deines Kalenders nennt ihn und listet andere mit gleichem Titel. Teile den Kalender, um ihn in Szenen und im Dashboard zu nutzen.",
+        "es": "Enumere lo que sigue: títulos, identificadores de TMDB (#603) o direcciones de TMDB, separados por comas. Un título toma el primer resultado de TMDB: la descripción de su calendario indica cuál y enumera otros con el mismo título. Comparta el calendario para usarlo en las escenas y en el panel."
+      }
+    },
+    {
+      "key": "movies",
+      "type": "string",
+      "label": {
+        "en": "Movies followed",
+        "fr": "Films suivis",
+        "de": "Verfolgte Filme",
+        "es": "Películas seguidas"
+      },
+      "description": {
+        "en": "Their theatrical and digital releases. 25 at most.",
+        "fr": "Leurs sorties au cinéma et en numérique. 25 au plus.",
+        "de": "Kino- und Digitalstarts dieser Filme. Höchstens 25.",
+        "es": "Sus estrenos en cines y en digital. 25 como máximo."
+      },
+      "placeholder": {
+        "en": "e.g. Dune, #603",
+        "fr": "ex. Dune, #603",
+        "de": "z. B. Dune, #603",
+        "es": "p. ej. Dune, #603"
+      },
+      "required": false,
+      "default": ""
+    },
+    {
+      "key": "shows",
+      "type": "string",
+      "label": {
+        "en": "TV shows followed",
+        "fr": "Séries suivies",
+        "de": "Verfolgte Serien",
+        "es": "Series seguidas"
+      },
+      "description": {
+        "en": "Their coming episodes. 25 at most.",
+        "fr": "Leurs prochains épisodes. 25 au plus.",
+        "de": "Die nächsten Folgen dieser Serien. Höchstens 25.",
+        "es": "Sus próximos episodios. 25 como máximo."
+      },
+      "placeholder": {
+        "en": "e.g. Severance, #1396",
+        "fr": "ex. Severance, #1396",
+        "de": "z. B. Severance, #1396",
+        "es": "p. ej. Severance, #1396"
+      },
+      "required": false,
+      "default": ""
+    },
+    {
+      "key": "popular",
+      "type": "boolean",
+      "label": {
+        "en": "Add the popular upcoming movies",
+        "fr": "Ajouter les films populaires à venir",
+        "de": "Beliebte kommende Filme hinzufügen",
+        "es": "Añadir las películas populares por estrenar"
+      },
+      "description": {
+        "en": "The 10 most popular movies coming to theaters in the country of the configuration.",
+        "fr": "Les 10 films les plus populaires bientôt au cinéma dans le pays de la configuration.",
+        "de": "Die 10 beliebtesten Filme, die bald im Land der Konfiguration ins Kino kommen.",
+        "es": "Las 10 películas más populares que llegan pronto a los cines del país configurado."
+      },
+      "required": false,
+      "default": false
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
+      "key": "check",
+      "label": {
+        "en": "Check",
+        "fr": "Vérifier",
+        "de": "Prüfen",
+        "es": "Comprobar"
+      },
+      "description": {
+        "en": "Reads TMDB again now for every user, and counts the upcoming releases.",
+        "fr": "Relit TMDB maintenant pour tous les utilisateurs et compte les sorties à venir.",
+        "de": "Liest TMDB jetzt für alle Personen neu und zählt die kommenden Starts.",
+        "es": "Vuelve a leer TMDB ahora para todos los usuarios y cuenta los próximos estrenos."
+      },
+      "timeout_seconds": 120
     },
     {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "search",
+      "label": {
+        "en": "Search a title",
+        "fr": "Chercher un titre",
+        "de": "Titel suchen",
+        "es": "Buscar un título"
+      },
+      "description": {
+        "en": "Shows the best TMDB matches of a title, movies and TV shows, with their ids.",
+        "fr": "Affiche les meilleurs résultats de TMDB pour un titre, films et séries, avec leurs identifiants.",
+        "de": "Zeigt die besten Treffer von TMDB für einen Titel, Filme und Serien, mit ihren IDs.",
+        "es": "Muestra los mejores resultados de TMDB para un título, películas y series, con sus identificadores."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "key": "query",
+          "type": "string",
+          "label": {
+            "en": "Title",
+            "fr": "Titre",
+            "de": "Titel",
+            "es": "Título"
+          },
+          "placeholder": {
+            "en": "e.g. Dune",
+            "fr": "ex. Dune",
+            "de": "z. B. Dune",
+            "es": "p. ej. Dune"
+          },
           "required": true
         }
       ]
@@ -103,75 +288,611 @@
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "release_today",
+      "label": {
+        "en": "Release today",
+        "fr": "Sortie aujourd'hui",
+        "de": "Start heute",
+        "es": "Estreno hoy"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A movie comes out today (theaters or digital) or a show airs an episode, told at 09:00.",
+        "fr": "Un film sort aujourd'hui (cinéma ou numérique) ou une série diffuse un épisode, signalé à 9 h.",
+        "de": "Ein Film startet heute (Kino oder digital) oder eine Serie zeigt eine Folge, gemeldet um 9:00.",
+        "es": "Una película se estrena hoy (cines o digital) o una serie emite un episodio, avisado a las 9:00."
       },
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "key": "title",
+          "type": "string",
+          "label": {
+            "en": "Title",
+            "fr": "Titre",
+            "de": "Titel",
+            "es": "Título"
+          },
+          "description": {
+            "en": "Exact title, as in the calendar. Empty: every shared title.",
+            "fr": "Titre exact, comme dans le calendrier. Vide : tous les titres partagés.",
+            "de": "Genauer Titel wie im Kalender. Leer: alle geteilten Titel.",
+            "es": "Título exacto, como en el calendario. Vacío: todos los títulos compartidos."
+          },
+          "placeholder": {
+            "en": "e.g. Severance",
+            "fr": "ex. Severance",
+            "de": "z. B. Severance",
+            "es": "p. ej. Severance"
+          }
         },
         {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "key": "kind",
+          "type": "select",
+          "label": {
+            "en": "Kind",
+            "fr": "Type",
+            "de": "Art",
+            "es": "Tipo"
+          },
+          "description": {
+            "en": "Empty: movies and TV shows.",
+            "fr": "Vide : films et séries.",
+            "de": "Leer: Filme und Serien.",
+            "es": "Vacío: películas y series."
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "movie",
+              "label": {
+                "en": "Movies",
+                "fr": "Films",
+                "de": "Filme",
+                "es": "Películas"
+              }
+            },
+            {
+              "value": "tv",
+              "label": {
+                "en": "TV shows",
+                "fr": "Séries",
+                "de": "Serien",
+                "es": "Series"
+              }
+            }
+          ]
+        },
+        {
+          "key": "origin",
+          "type": "select",
+          "label": {
+            "en": "Origin",
+            "fr": "Origine",
+            "de": "Herkunft",
+            "es": "Origen"
+          },
+          "description": {
+            "en": "Empty: followed titles and popular movies.",
+            "fr": "Vide : titres suivis et films populaires.",
+            "de": "Leer: verfolgte Titel und beliebte Filme.",
+            "es": "Vacío: títulos seguidos y películas populares."
+          },
+          "options": [
+            {
+              "value": "followed",
+              "label": {
+                "en": "Followed titles",
+                "fr": "Titres suivis",
+                "de": "Verfolgte Titel",
+                "es": "Títulos seguidos"
+              }
+            },
+            {
+              "value": "popular",
+              "label": {
+                "en": "Popular movies",
+                "fr": "Films populaires",
+                "de": "Beliebte Filme",
+                "es": "Películas populares"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "title",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Title",
+            "fr": "Titre",
+            "de": "Titel",
+            "es": "Título"
+          }
+        },
+        {
+          "key": "kind",
+          "type": "string",
+          "label": {
+            "en": "Kind (movie or tv)",
+            "fr": "Type (movie ou tv)",
+            "de": "Art (movie oder tv)",
+            "es": "Tipo (movie o tv)"
+          }
+        },
+        {
+          "key": "kind_label",
+          "type": "string",
+          "label": {
+            "en": "Kind (Movie, TV show)",
+            "fr": "Type (Film, Série)",
+            "de": "Art (Film, Serie)",
+            "es": "Tipo (Película, Serie)"
+          }
+        },
+        {
+          "key": "detail",
+          "type": "string",
+          "label": {
+            "en": "Release (In theaters, S02E03…)",
+            "fr": "Sortie (Au cinéma, S02E03…)",
+            "de": "Start (Im Kino, S02E03…)",
+            "es": "Estreno (En cines, S02E03…)"
+          }
+        },
+        {
+          "key": "episode",
+          "type": "string",
+          "label": {
+            "en": "Episode title",
+            "fr": "Titre de l'épisode",
+            "de": "Titel der Folge",
+            "es": "Título del episodio"
+          }
+        },
+        {
+          "key": "channel",
+          "type": "string",
+          "label": {
+            "en": "Channel or platform",
+            "fr": "Chaîne ou plateforme",
+            "de": "Sender oder Plattform",
+            "es": "Cadena o plataforma"
+          }
+        },
+        {
+          "key": "date",
+          "type": "string",
+          "label": {
+            "en": "Date",
+            "fr": "Date",
+            "de": "Datum",
+            "es": "Fecha"
+          }
+        },
+        {
+          "key": "users",
+          "type": "string",
+          "label": {
+            "en": "Followed by",
+            "fr": "Suivi par",
+            "de": "Verfolgt von",
+            "es": "Seguido por"
+          }
+        }
+      ]
+    },
+    {
+      "key": "new_episode",
+      "label": {
+        "en": "New episode announced",
+        "fr": "Nouvel épisode annoncé",
+        "de": "Neue Folge angekündigt",
+        "es": "Nuevo episodio anunciado"
+      },
+      "description": {
+        "en": "A followed show without a next episode gets one: a new season dated, a return from a break.",
+        "fr": "Une série suivie sans prochain épisode en reçoit un : nouvelle saison datée, retour de pause.",
+        "de": "Eine verfolgte Serie ohne nächste Folge bekommt eine: neue Staffel datiert, Rückkehr nach einer Pause.",
+        "es": "Una serie seguida sin próximo episodio recibe uno: nueva temporada con fecha, regreso tras una pausa."
+      },
+      "fields": [
+        {
+          "key": "title",
+          "type": "string",
+          "label": {
+            "en": "Title",
+            "fr": "Titre",
+            "de": "Titel",
+            "es": "Título"
+          },
+          "description": {
+            "en": "Exact title, as in the calendar. Empty: every shared title.",
+            "fr": "Titre exact, comme dans le calendrier. Vide : tous les titres partagés.",
+            "de": "Genauer Titel wie im Kalender. Leer: alle geteilten Titel.",
+            "es": "Título exacto, como en el calendario. Vacío: todos los títulos compartidos."
+          },
+          "placeholder": {
+            "en": "e.g. Severance",
+            "fr": "ex. Severance",
+            "de": "z. B. Severance",
+            "es": "p. ej. Severance"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "title",
+          "type": "string",
+          "label": {
+            "en": "Title",
+            "fr": "Titre",
+            "de": "Titel",
+            "es": "Título"
+          }
+        },
+        {
+          "key": "detail",
+          "type": "string",
+          "label": {
+            "en": "Release (In theaters, S02E03…)",
+            "fr": "Sortie (Au cinéma, S02E03…)",
+            "de": "Start (Im Kino, S02E03…)",
+            "es": "Estreno (En cines, S02E03…)"
+          }
+        },
+        {
+          "key": "episode",
+          "type": "string",
+          "label": {
+            "en": "Episode title",
+            "fr": "Titre de l'épisode",
+            "de": "Titel der Folge",
+            "es": "Título del episodio"
+          }
+        },
+        {
+          "key": "channel",
+          "type": "string",
+          "label": {
+            "en": "Channel or platform",
+            "fr": "Chaîne ou plateforme",
+            "de": "Sender oder Plattform",
+            "es": "Cadena o plataforma"
+          }
+        },
+        {
+          "key": "date",
+          "type": "string",
+          "label": {
+            "en": "Date",
+            "fr": "Date",
+            "de": "Datum",
+            "es": "Fecha"
+          }
+        },
+        {
+          "key": "days_left",
+          "type": "number",
+          "label": {
+            "en": "Days left",
+            "fr": "Jours restants",
+            "de": "Verbleibende Tage",
+            "es": "Días restantes"
+          }
+        },
+        {
+          "key": "users",
+          "type": "string",
+          "label": {
+            "en": "Followed by",
+            "fr": "Suivi par",
+            "de": "Verfolgt von",
+            "es": "Seguido por"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "next_release",
+      "label": {
+        "en": "Read the next release",
+        "fr": "Lire la prochaine sortie",
+        "de": "Nächsten Start lesen",
+        "es": "Leer el próximo estreno"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "The next release of a shared title, the days left and the releases of the week.",
+        "fr": "La prochaine sortie d'un titre partagé, les jours restants et les sorties de la semaine.",
+        "de": "Der nächste Start eines geteilten Titels, die verbleibenden Tage und die Starts der Woche.",
+        "es": "El próximo estreno de un título compartido, los días restantes y los estrenos de la semana."
+      },
+      "timeout_seconds": 10,
       "fields": [
         {
-          "key": "device",
+          "key": "title",
+          "type": "string",
+          "label": {
+            "en": "Title",
+            "fr": "Titre",
+            "de": "Titel",
+            "es": "Título"
+          },
+          "description": {
+            "en": "Title, or its beginning. Empty: the soonest release.",
+            "fr": "Titre, ou son début. Vide : la sortie la plus proche.",
+            "de": "Titel oder sein Anfang. Leer: der nächste Start.",
+            "es": "Título, o su comienzo. Vacío: el estreno más próximo."
+          },
+          "placeholder": {
+            "en": "e.g. Severance",
+            "fr": "ex. Severance",
+            "de": "z. B. Severance",
+            "es": "p. ej. Severance"
+          }
+        },
+        {
+          "key": "kind",
           "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "label": {
+            "en": "Kind",
+            "fr": "Type",
+            "de": "Art",
+            "es": "Tipo"
+          },
+          "description": {
+            "en": "Empty: movies and TV shows.",
+            "fr": "Vide : films et séries.",
+            "de": "Leer: Filme und Serien.",
+            "es": "Vacío: películas y series."
+          },
+          "options": [
+            {
+              "value": "movie",
+              "label": {
+                "en": "Movies",
+                "fr": "Films",
+                "de": "Filme",
+                "es": "Películas"
+              }
+            },
+            {
+              "value": "tv",
+              "label": {
+                "en": "TV shows",
+                "fr": "Séries",
+                "de": "Serien",
+                "es": "Series"
+              }
+            }
+          ]
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "found",
+          "type": "number",
+          "label": {
+            "en": "Title found (1) or not (0)",
+            "fr": "Titre trouvé (1) ou non (0)",
+            "de": "Titel gefunden (1) oder nicht (0)",
+            "es": "Título encontrado (1) o no (0)"
+          }
+        },
+        {
+          "key": "title",
+          "type": "string",
+          "label": {
+            "en": "Title",
+            "fr": "Titre",
+            "de": "Titel",
+            "es": "Título"
+          }
+        },
+        {
+          "key": "kind",
+          "type": "string",
+          "label": {
+            "en": "Kind (Movie, TV show)",
+            "fr": "Type (Film, Série)",
+            "de": "Art (Film, Serie)",
+            "es": "Tipo (Película, Serie)"
+          }
+        },
+        {
+          "key": "detail",
+          "type": "string",
+          "label": {
+            "en": "Release (In theaters, S02E03…)",
+            "fr": "Sortie (Au cinéma, S02E03…)",
+            "de": "Start (Im Kino, S02E03…)",
+            "es": "Estreno (En cines, S02E03…)"
+          }
+        },
+        {
+          "key": "episode",
+          "type": "string",
+          "label": {
+            "en": "Episode title",
+            "fr": "Titre de l'épisode",
+            "de": "Titel der Folge",
+            "es": "Título del episodio"
+          }
+        },
+        {
+          "key": "date",
+          "type": "string",
+          "label": {
+            "en": "Date",
+            "fr": "Date",
+            "de": "Datum",
+            "es": "Fecha"
+          }
+        },
+        {
+          "key": "days_left",
+          "type": "number",
+          "label": {
+            "en": "Days left (-1: no date)",
+            "fr": "Jours restants (-1 : sans date)",
+            "de": "Verbleibende Tage (-1: ohne Termin)",
+            "es": "Días restantes (-1: sin fecha)"
+          }
+        },
+        {
+          "key": "status",
+          "type": "string",
+          "label": {
+            "en": "Status",
+            "fr": "Statut",
+            "de": "Status",
+            "es": "Estado"
+          }
+        },
+        {
+          "key": "this_week",
+          "type": "number",
+          "label": {
+            "en": "Releases in the next 7 days",
+            "fr": "Sorties des 7 prochains jours",
+            "de": "Starts der nächsten 7 Tage",
+            "es": "Estrenos de los próximos 7 días"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "upcoming_releases",
+      "label": {
+        "en": "Upcoming releases",
+        "fr": "Prochaines sorties",
+        "de": "Kommende Starts",
+        "es": "Próximos estrenos"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "The coming releases of the shared movies and TV shows, and the count of the week.",
+        "fr": "Les prochaines sorties des films et séries partagés, et le nombre de la semaine.",
+        "de": "Die kommenden Starts der geteilten Filme und Serien und die Anzahl der Woche.",
+        "es": "Los próximos estrenos de las películas y series compartidas, y el número de la semana."
+      },
+      "icon": "film",
+      "settings": [
+        {
+          "key": "kind",
+          "type": "select",
+          "label": {
+            "en": "Kind",
+            "fr": "Type",
+            "de": "Art",
+            "es": "Tipo"
+          },
+          "default": "all",
+          "options": [
+            {
+              "value": "all",
+              "label": {
+                "en": "Movies and TV shows",
+                "fr": "Films et séries",
+                "de": "Filme und Serien",
+                "es": "Películas y series"
+              }
+            },
+            {
+              "value": "movie",
+              "label": {
+                "en": "Movies",
+                "fr": "Films",
+                "de": "Filme",
+                "es": "Películas"
+              }
+            },
+            {
+              "value": "tv",
+              "label": {
+                "en": "TV shows",
+                "fr": "Séries",
+                "de": "Serien",
+                "es": "Series"
+              }
+            }
+          ]
+        },
+        {
+          "key": "days",
+          "type": "select",
+          "label": {
+            "en": "Period",
+            "fr": "Période",
+            "de": "Zeitraum",
+            "es": "Periodo"
+          },
+          "default": "14",
+          "options": [
+            {
+              "value": "7",
+              "label": {
+                "en": "7 days",
+                "fr": "7 jours",
+                "de": "7 Tage",
+                "es": "7 días"
+              }
+            },
+            {
+              "value": "14",
+              "label": {
+                "en": "14 days",
+                "fr": "14 jours",
+                "de": "14 Tage",
+                "es": "14 días"
+              }
+            },
+            {
+              "value": "31",
+              "label": {
+                "en": "31 days",
+                "fr": "31 jours",
+                "de": "31 Tage",
+                "es": "31 días"
+              }
+            }
+          ]
+        },
+        {
+          "key": "show_count",
+          "type": "boolean",
+          "label": {
+            "en": "Show the count of the week",
+            "fr": "Afficher le nombre de la semaine",
+            "de": "Anzahl der Woche anzeigen",
+            "es": "Mostrar el número de la semana"
+          },
+          "default": true
+        },
+        {
+          "key": "show_status",
+          "type": "boolean",
+          "label": {
+            "en": "Show the status of each title",
+            "fr": "Afficher l'état de chaque titre",
+            "de": "Stand jedes Titels anzeigen",
+            "es": "Mostrar la situación de cada título"
+          },
+          "default": true
+        },
+        {
+          "key": "show_popular",
+          "type": "boolean",
+          "label": {
+            "en": "Include the popular movies",
+            "fr": "Inclure les films populaires",
+            "de": "Beliebte Filme einbeziehen",
+            "es": "Incluir las películas populares"
+          },
+          "default": true
+        }
+      ]
     }
   ]
 }
