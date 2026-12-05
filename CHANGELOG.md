@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-05
+
 ### Added
 
 - A "Movie and TV releases" calendar per user, filled from TMDB: the
@@ -26,3 +28,6 @@ the notes of the version's GitHub Release.
   "Upcoming releases" dashboard widget.
 - Actions "Check" and "Search a title".
 - Documentation in English, French, German and Spanish.
+
+[Unreleased]: https://github.com/guim31/gladys-tmdb/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/guim31/gladys-tmdb/releases/tag/v1.0.0
