@@ -16,8 +16,8 @@ its only runtime dependency. It started from the official JavaScript template.
 ```bash
 npm install
 npm test                                  # node --test, the built-in runner
-node --test test/devices.test.js          # one file
-node --test --test-name-pattern "plug"    # tests whose name matches
+node --test test/sync.test.js             # one file
+node --test --test-name-pattern "widget"  # tests whose name matches
 npm run lint                              # ESLint
 npm run format:check                      # Prettier, as the CI runs it
 npm run format                            # Prettier, fix in place
@@ -31,16 +31,21 @@ pushing.
 ## Architecture
 
 ```
-index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
-src/scenes.js                     scene action handlers (manifest `scene_actions`)
-src/widgets.js                    dashboard widget handlers (manifest `widgets`)
-src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
-gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
+index.js                          SDK wiring only: src/app.js registers the handlers before connect()
+src/app.js                        every SDK handler, the 6 h refresh, the daily slide, the 09:00 watcher, the key status
+src/syncer.js                     per user: the releases calendar, its window of events, write limiter
+src/catalog.js                    titles read from TMDB, cached (6 h), title resolution, popular movies, announcements
+src/tmdb.js                       TMDB v3 client: key or bearer token, spaced calls (250 ms), 429 retry, 401/404
+src/releases.js                   pure: movie releases of a country, show episodes, statuses
+src/config.js                     DEFAULT_CONFIG (mirrors the manifest), parsing of a user's lists
+src/scenes.js                     scene triggers (ReleaseWatcher, new episode), scene action "next_release"
+src/widgets.js                    dashboard widget "upcoming_releases"
+src/i18n.js                       every text of the code, en/fr/de/es, ActionFailure
+src/time.js                       local-date arithmetic in TZ
+gladys-assistant-integration.json manifest: config_schema, account_schema, actions, scenes, widget
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys (same sections)
 test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+test/helpers/world.js             fake Gladys + fake TMDB replaying test/fixtures + clock, TZ=Europe/Paris
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 
@@ -259,3 +264,29 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - Docs `en`, `fr`, `de`, `es` avec les mêmes sections.
 - Chauffe, ouverture, sécurité : ne rien rendre pilotable « comme un thermostat » ou par un assistant
   vocal quand une erreur serait dangereuse (leçon d'OctoPrint).
+
+## TMDB (cette intégration)
+
+- **Type `calendar`, donc sans appareil** : le cœur n'offre ni Découverte ni appareils à ce type
+  (`TYPES_WITHOUT_DEVICE_SCREENS`). La « prochaine sortie » et le « nombre cette semaine » passent par
+  l'action de scène `next_release` (`this_week`) et le widget, pas par des capteurs.
+- **API v3** (`https://api.themoviedb.org/3`) : clé v3 en paramètre `api_key`, ou jeton de lecture v4
+  (un JWT, `eyJ…`) en `Authorization: Bearer`. Les deux sont acceptés dans le même champ. Erreurs
+  documentées : 401 `status_code` 7 (clé refusée), 404 `status_code` 34, 429 `status_code` 25 avec
+  `Retry-After`. Pas de quota quotidien, limite de débit d'environ 50 appels/s.
+- **Dates de sortie** : `append_to_response=release_dates` sur `/movie/{id}` ; par pays
+  (`iso_3166_1`), types 1 avant-première, 2 cinéma limité, 3 cinéma, 4 numérique, 5 physique, 6 TV.
+  On garde le premier type 3 (sinon 2) et le premier type 4 (sa `note` nomme la plateforme) : un
+  pays liste aussi les ressorties et plusieurs plateformes. Sans date dans le pays, `release_date`
+  (sortie mondiale principale), type `release`.
+- **Séries** : `/tv/{id}` donne `next_episode_to_air` et `last_episode_to_air` ; la saison du
+  prochain épisode (et celle du dernier s'il date de moins de 14 jours) est lue par
+  `/tv/{id}/season/{n}`. TMDB ne donne que des jours : tout est `full_day`, le déclencheur part à 9 h.
+- **Mention obligatoire** « This product uses the TMDB API but is not endorsed or certified by TMDB »
+  et logo officiel (page logos-attribution) : dans la doc, le README, la section de configuration et
+  la description de chaque calendrier.
+- Un changement de clé, de pays ou de langue vide le cache du catalogue : une nouvelle clé n'est
+  prouvée qu'en appelant TMDB, et titres et dates dépendent de la langue et du pays.
+- Fixtures : exemples de la référence OpenAPI officielle de TMDB, champ pour champ, ids, titres et
+  dates déplacés autour du 5 décembre 2026 pour les titres à venir (pas de compte TMDB pour
+  enregistrer de vraies réponses).

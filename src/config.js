@@ -1,45 +1,89 @@
 // -----------------------------------------------------------------------------
-// Integration configuration.
-//
-// The configuration is filled in by the user in Gladys, from the `config_schema`
-// declared in `gladys-assistant-integration.json`. The SDK fetches it for you
-// (`gladys.getConfig()`) and notifies you of every change through
-// `gladys.onConfigUpdated()`.
-//
-// This module only provides defaults and normalizes the received object, so the
-// rest of the code never has to deal with `undefined`.
+// Settings. The admin `config_schema` holds what applies to everyone (the TMDB
+// key, the country of the release dates, the language of TMDB titles and of
+// the scene texts); each user's `account_schema` holds the movies and the TV
+// shows they follow, and whether they want the popular upcoming movies.
+// Defaults mirror the manifest (test/manifest.test.js).
 // -----------------------------------------------------------------------------
 
-// Defaults: they MUST stay consistent with the `default` values declared in the
-// `config_schema` of the manifest.
+export const LANGUAGES = ['en', 'fr', 'de', 'es'];
+// A user follows this many movies, and this many shows, at most: the rest of
+// a list is ignored (and said so in the description of their calendar).
+export const MAX_TITLES = 25;
+export const MOVIES_KEY = 'movies';
+export const SHOWS_KEY = 'shows';
+export const POPULAR_KEY = 'popular';
+
 export const DEFAULT_CONFIG = {
-  latitude: 48.8566, // Paris
-  longitude: 2.3522,
-  unit: 'celsius', // 'celsius' | 'fahrenheit'
-  // Seconds between two reads of the polled sensors. Gladys polls at most once
-  // a minute: slower intervals are applied by skipping polls (see
-  // createPoller in src/devices/index.js).
-  poll_frequency: 300,
-  // Reserved key (NOT in config_schema): because the manifest declares both
-  // 'local' and 'cloud' in its `transports` field, Gladys shows a standard
-  // "Prefer the local connection" toggle and sends the user's choice here.
-  // Read-only for the integration; defaults to true.
-  GLADYS_PREFER_LOCAL: true,
+  api_key: '',
+  country: 'FR',
+  language: 'fr',
 };
 
-/**
- * Merge the user config with the defaults.
- * @param {Record<string, unknown>} raw config returned by the SDK
- */
+/** The admin settings, with defaults for anything missing or unknown. */
 export function normalizeConfig(raw = {}) {
+  const config = { ...DEFAULT_CONFIG };
+  if (typeof raw?.api_key === 'string') {
+    config.api_key = raw.api_key.trim();
+  }
+  const country = String(raw?.country ?? '')
+    .trim()
+    .toUpperCase();
+  if (/^[A-Z]{2}$/.test(country)) {
+    config.country = country;
+  }
+  if (LANGUAGES.includes(raw?.language)) {
+    config.language = raw.language;
+  }
+  return config;
+}
+
+/** A supported language, else the fallback. */
+export function languageOf(value, fallback = DEFAULT_CONFIG.language) {
+  const short = String(value ?? '')
+    .slice(0, 2)
+    .toLowerCase();
+  return LANGUAGES.includes(short) ? short : fallback;
+}
+
+/**
+ * The titles of one list of a user's account: titles, TMDB ids (`603`,
+ * `#603`) or TMDB addresses (`themoviedb.org/movie/603-the-matrix`),
+ * separated by commas, semicolons or lines. Duplicates are dropped. An
+ * address of the other kind (a TV show in the movie list) is kept with its
+ * own kind: users paste what they find.
+ * @param {string} text
+ * @param {'movie' | 'tv'} kind the kind of the list
+ * @returns {{ entries: ({ kind: string, id: number, raw: string } | { kind: string, query: string, raw: string })[], dropped: number }}
+ */
+export function parseTitleList(text, kind) {
+  const seen = new Set();
+  const entries = [];
+  for (const part of String(text ?? '').split(/[,;\n]/)) {
+    const raw = part.trim();
+    if (!raw) {
+      continue;
+    }
+    const byUrl = raw.match(/themoviedb\.org\/(?:[a-z-]+\/)?(movie|tv)\/(\d{1,9})/i);
+    const byId = raw.match(/^#?(\d{1,9})$/);
+    let entry;
+    if (byUrl) {
+      entry = { kind: byUrl[1].toLowerCase(), id: Number(byUrl[2]), raw };
+    } else if (byId) {
+      entry = { kind, id: Number(byId[1]), raw };
+    } else {
+      entry = { kind, query: raw.replace(/\s+/g, ' ').slice(0, 100), raw };
+    }
+    const key = entry.id
+      ? `${entry.kind}:${entry.id}`
+      : `${entry.kind}?${entry.query.toLowerCase()}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      entries.push(entry);
+    }
+  }
   return {
-    ...DEFAULT_CONFIG,
-    ...raw,
-    // Force the types: config may arrive as strings from a form.
-    latitude: Number(raw.latitude ?? DEFAULT_CONFIG.latitude),
-    longitude: Number(raw.longitude ?? DEFAULT_CONFIG.longitude),
-    poll_frequency: Number(raw.poll_frequency ?? DEFAULT_CONFIG.poll_frequency),
-    // The preference is a boolean; anything but an explicit false means true.
-    GLADYS_PREFER_LOCAL: raw.GLADYS_PREFER_LOCAL !== false,
+    entries: entries.slice(0, MAX_TITLES),
+    dropped: Math.max(0, entries.length - MAX_TITLES),
   };
 }
