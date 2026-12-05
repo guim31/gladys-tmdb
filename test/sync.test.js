@@ -246,6 +246,29 @@ test('popular movies TMDB cannot give do not hold back the followed titles', asy
   assert.doesNotMatch(world.calendarOf('alice').description, /injoignable/);
 });
 
+test('after a restart, popular movies TMDB cannot give hold the publication back', async () => {
+  const api = fakeTmdb({ '/movie/upcoming': 500 });
+  const world = await createWorld({
+    accounts: [account('alice', { movies: '#900001', popular: true })],
+    calendars: [
+      {
+        user: 'alice',
+        external_id: 'ext:test-integration:alice:releases',
+        name: 'Sorties films et séries',
+        sync: true,
+        shared: false,
+      },
+    ],
+    api,
+  });
+  assert.match(world.calendarOf('alice').description, /TMDB injoignable.*films populaires à venir/);
+  assert.equal(world.eventsOf('alice').length, 0, 'nothing published, nothing pruned');
+  api.routes['/movie/upcoming'] = fixture('upcoming-fr');
+  await world.app.refresh();
+  await world.app.idle();
+  assert.equal(world.eventsOf('alice').length, 3);
+});
+
 test('a read access token goes in the Authorization header, never in the URL', async () => {
   const api = fakeTmdb();
   const world = await createWorld({
