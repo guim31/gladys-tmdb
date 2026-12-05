@@ -257,8 +257,10 @@ export function registerHandlers(gladys, deps = {}) {
     if (changed) {
       // Titles and release dates depend on the language and the country,
       // and a new key is only proven by calling TMDB with it.
-      catalog.clear();
-      pending = pending.then(() => run('Synchronization', () => syncer.syncAll()));
+      // Cleared in the queue: a synchronization in progress finishes first.
+      pending = pending
+        .then(() => syncer.queue(async () => catalog.clear()))
+        .then(() => run('Synchronization', () => syncer.syncAll()));
     }
   });
 

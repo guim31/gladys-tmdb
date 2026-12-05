@@ -248,8 +248,15 @@ export class Syncer {
         if (err?.auth) {
           throw err;
         }
+        // Optional: the followed titles are published anyway, with the
+        // popular movies of the previous reading.
         logger.debug(`${account.user.selector}: popular movies not read: ${describe(err)}`);
-        user.unavailable.push(pick(TEXT, user.language).popularName);
+        for (const entry of this.users.get(account.user.selector)?.titles ?? []) {
+          if (entry.popularOnly && !seen.has(entry.title.key)) {
+            seen.add(entry.title.key);
+            user.titles.push(entry);
+          }
+        }
       }
     }
   }

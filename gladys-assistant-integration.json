@@ -248,7 +248,7 @@
         "de": "Liest TMDB jetzt für alle Personen neu und zählt die kommenden Starts.",
         "es": "Vuelve a leer TMDB ahora para todos los usuarios y cuenta los próximos estrenos."
       },
-      "timeout_seconds": 120
+      "timeout_seconds": 300
     },
     {
       "key": "search",

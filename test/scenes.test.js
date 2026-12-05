@@ -123,6 +123,25 @@ test('a show dated one episode at a time is not announced at every episode', asy
   assert.equal(world.fake.sceneEvents.length, 0);
 });
 
+test('a weekly show without a next episode for a few days is not announced', async () => {
+  const show = fixture('tv-900100');
+  const api = fakeTmdb({ '/tv/900100': () => show });
+  const world = await sharedWorld({ api });
+  // 9 December: S02E03 aired yesterday, TMDB has no next episode yet...
+  const next = show.next_episode_to_air;
+  show.last_episode_to_air = next;
+  show.next_episode_to_air = null;
+  world.clock.now = at('2026-12-09T12:00:00Z');
+  await world.app.refresh();
+  await world.app.idle();
+  // ...then dates S02E04 a reading later.
+  show.next_episode_to_air = { ...next, id: 9001023, episode_number: 4, air_date: '2026-12-15' };
+  world.clock.now += 7 * 3_600_000;
+  await world.app.refresh();
+  await world.app.idle();
+  assert.equal(world.fake.sceneEvents.length, 0);
+});
+
 test('"next release": a title, a kind, or the soonest of all, with the week count', async () => {
   const world = await sharedWorld();
   const run = async (fields) => (await world.fake.sceneAction('next_release', fields)).data.outputs;
@@ -147,7 +166,9 @@ test('"next release": a title, a kind, or the soonest of all, with the week coun
   assert.equal((await run({ title: 'Game of Thrones' })).status, 'Terminée');
   assert.equal((await run({ title: 'Projet sans titre' })).days_left, -1);
   assert.equal((await run({ title: 'Projet' })).status, 'Pas encore de date');
-  assert.equal((await run({ title: 'Lost' })).found, 0);
+  const lost = await run({ title: 'Lost' });
+  assert.equal(lost.found, 0);
+  assert.equal(lost.this_week, 0, 'a title not found counts nothing');
 });
 
 test('the widget counts the week, lists the coming releases and where each title stands', async () => {

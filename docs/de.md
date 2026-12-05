@@ -124,6 +124,9 @@ Zusammenfassung zu lesen und seine TMDB-Seite zu öffnen.
   im Voraus datiert ist, zeigt ihre erste Folge, der Rest kommt, wenn TMDB
   ihn datiert.
 - Höchstens 500 Starts pro Kalender.
+- Der Auslöser um 9:00 wird nur im Arbeitsspeicher gemerkt: Ein Neustart
+  der Integration zwischen 9:00 und 9:05 kann die Starts des Tages doppelt
+  senden.
 
 ## Fehlerbehebung
 

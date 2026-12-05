@@ -123,6 +123,8 @@ et ouvrir sa page TMDB.
 - Seule la prochaine saison d'une série est lue : une série datée un an à
   l'avance montre son premier épisode, la suite arrive quand TMDB la date.
 - 500 sorties par calendrier au plus.
+- Le déclencheur de 9 h est mémorisé en mémoire vive : un redémarrage de
+  l'intégration entre 9 h et 9 h 05 peut envoyer deux fois les sorties du jour.
 
 ## Dépannage
 

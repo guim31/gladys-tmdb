@@ -222,6 +222,30 @@ test('a wrong key: TMDB answers 401, nothing is pruned, the status says it', asy
   assert.match(check.error.fr, /TMDB refuse la clé/);
 });
 
+test('a key revoked at TMDB is red even when every title is cached', async () => {
+  const api = fakeTmdb();
+  const world = await createWorld({ accounts: [account('alice', { movies: '#900001' })], api });
+  api.revoked = true;
+  world.clock.now += 3_600_000;
+  const check = await world.fake.action('check', {});
+  assert.equal(check.success, false);
+  assert.match(check.error.en, /TMDB refuses the key/);
+  assert.match(world.calendarOf('alice').description, /^TMDB refuse la clé/);
+  assert.equal(world.eventsOf('alice').length, 2, 'the events stay');
+  assert.equal(world.fake.connectionStatus.connected, false);
+});
+
+test('popular movies TMDB cannot give do not hold back the followed titles', async () => {
+  const api = fakeTmdb();
+  const world = await createWorld({ accounts: [account('alice', { popular: true })], api });
+  assert.equal(world.eventsOf('alice').length, 3);
+  api.routes['/movie/upcoming'] = 500;
+  world.clock.now += 7 * 3_600_000;
+  await world.editAccount('alice', { movies: '#900003, #11' });
+  assert.equal(world.eventsOf('alice').length, 3, 'the popular movies of the last reading stay');
+  assert.doesNotMatch(world.calendarOf('alice').description, /injoignable/);
+});
+
 test('a read access token goes in the Authorization header, never in the URL', async () => {
   const api = fakeTmdb();
   const world = await createWorld({

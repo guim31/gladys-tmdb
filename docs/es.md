@@ -120,6 +120,9 @@ abrir su página de TMDB.
 - Solo se lee la próxima temporada de una serie: una serie con fecha a un año
   vista muestra su primer episodio, el resto llega cuando TMDB lo fecha.
 - 500 estrenos por calendario como máximo.
+- El desencadenante de las 9:00 se recuerda solo en memoria: un reinicio de
+  la integración entre las 9:00 y las 9:05 puede enviar dos veces los
+  estrenos del día.
 
 ## Solución de problemas
 

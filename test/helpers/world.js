@@ -74,7 +74,7 @@ export function fakeTmdb(extra = {}) {
       }
       const key = parsed.searchParams.get('api_key');
       const bearer = init.headers?.authorization;
-      if (key !== KEY && bearer !== `Bearer ${api.token}`) {
+      if (api.revoked || (key !== KEY && bearer !== `Bearer ${api.token}`)) {
         return json(401, {
           status_code: 7,
           status_message: 'Invalid API key: You must be granted a valid key.',

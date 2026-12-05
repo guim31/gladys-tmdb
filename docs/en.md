@@ -112,6 +112,8 @@ popular movies. Tap a release to read its summary and open its TMDB page.
 - Only the next season of a show is read: a show dated a year ahead shows its
   first episode, the rest comes as TMDB dates it.
 - 500 releases per calendar at most.
+- The 09:00 trigger is remembered in memory: a restart of the integration
+  between 09:00 and 09:05 can send the releases of the day twice.
 
 ## Troubleshooting
 

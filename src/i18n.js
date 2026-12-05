@@ -60,7 +60,6 @@ export const KIND_TEXT = {
 export const TEXT = {
   en: {
     calendar: 'Movie and TV releases',
-    popularName: 'popular upcoming movies',
     following: 'Followed:',
     popular: (country) => `With the popular upcoming movies (${country}).`,
     none: 'Nothing followed yet: add titles or TMDB ids in the settings of your account.',
@@ -87,7 +86,6 @@ export const TEXT = {
   },
   fr: {
     calendar: 'Sorties films et séries',
-    popularName: 'films populaires à venir',
     following: 'Suivis :',
     popular: (country) => `Avec les films populaires à venir (${country}).`,
     none: 'Rien de suivi : ajoutez des titres ou des identifiants TMDB dans votre compte.',
@@ -116,7 +114,6 @@ export const TEXT = {
   },
   de: {
     calendar: 'Film- und Serienstarts',
-    popularName: 'beliebte kommende Filme',
     following: 'Verfolgt:',
     popular: (country) => `Mit den beliebten kommenden Filmen (${country}).`,
     none: 'Noch nichts verfolgt: Füge Titel oder TMDB-IDs in deinem Konto hinzu.',
@@ -145,7 +142,6 @@ export const TEXT = {
   },
   es: {
     calendar: 'Estrenos de cine y series',
-    popularName: 'películas populares por estrenar',
     following: 'Seguidos:',
     popular: (country) => `Con las películas populares por estrenar (${country}).`,
     none: 'Nada seguido: añada títulos o identificadores de TMDB en su cuenta.',

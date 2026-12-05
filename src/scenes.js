@@ -180,10 +180,11 @@ export const SCENE_ACTIONS = {
         .filter(({ next }) => next)
         .sort((a, b) => a.next.start - b.next.start)[0]?.candidate;
     }
-    const thisWeek = releasesThisWeek(entry && fold(fields.title) ? [entry] : entries, now);
     if (!entry) {
-      return { ...EMPTY, this_week: thisWeek };
+      // A title named and not found counts nothing; no title at all, everything.
+      return { ...EMPTY, this_week: fold(fields.title) ? 0 : releasesThisWeek(entries, now) };
     }
+    const thisWeek = releasesThisWeek(fold(fields.title) ? [entry] : entries, now);
     const status = titleStatus(entry, config.language, now);
     return {
       found: 1,

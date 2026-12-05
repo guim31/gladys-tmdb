@@ -168,7 +168,8 @@ export class Catalog {
       return title;
     } catch (err) {
       this.failedAt.set(key, now);
-      if (cached) {
+      // A refused key is said, not hidden behind the cache.
+      if (cached && !err?.auth) {
         return cached.title;
       }
       throw err;
@@ -194,15 +195,13 @@ export class Catalog {
   /**
    * A show back on the schedule (a renewal dated, a season announced): it
    * had no next episode at the last reading, or none left and the new one
-   * comes after a break. A show dated one episode at a time is not
-   * announced at every episode.
+   * comes after a break. A show dated one episode at a time (TMDB often has
+   * no next episode for a few days after one aired) is not announced at
+   * every episode.
    */
   isBack(before, after, now) {
     if (!after.next || after.next.end <= now) {
       return false;
-    }
-    if (!before.next) {
-      return true;
     }
     const lastKnown = before.releases.at(-1);
     return (
@@ -230,7 +229,7 @@ export class Catalog {
       this.popularCache = { country, ids, at: now };
       return ids;
     } catch (err) {
-      if (cached && cached.country === country) {
+      if (cached && cached.country === country && !err?.auth) {
         return cached.ids;
       }
       throw err;
